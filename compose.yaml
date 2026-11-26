@@ -1,0 +1,36 @@
+services:
+  # Комната 1 (порт PORT1)
+  room1:
+    build: .
+    image: sigame-college
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${PORT1}:3000"
+    environment:
+      PORT: 3000
+      # Если заходите по доменному имени, а не по IP, раскомментируйте и впишите имя:
+      # ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+    volumes:
+      - room1-packs:/app/packs
+      - room1-data:/app/data
+    restart: unless-stopped
+
+  # Комната 2 (порт PORT2). Запускается только с профилем: docker compose --profile extra up -d
+  room2:
+    image: sigame-college
+    profiles: ["extra"]
+    depends_on:
+      - room1
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${PORT2:-3002}:3000"
+    environment:
+      PORT: 3000
+    volumes:
+      - room2-packs:/app/packs
+      - room2-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  room1-packs:
+  room1-data:
+  room2-packs:
+  room2-data:
